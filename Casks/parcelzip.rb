@@ -15,4 +15,9 @@ cask "parcelzip" do
   depends_on arch: :arm64, macos: :sonoma
 
   app "ParcelZip.app"
+
+  caveats <<~EOS
+    ParcelZip uses ad-hoc signing. If macOS blocks it on first launch, see the macOS note at:
+      #{homepage}/releases/tag/v#{version}
+  EOS
 end
