@@ -17,7 +17,9 @@ cask "parcelzip" do
   app "ParcelZip.app"
 
   caveats <<~EOS
-    ParcelZip uses ad-hoc signing. If macOS blocks it on first launch, see the macOS note at:
-      #{homepage}/releases/tag/v#{version}
+    ParcelZip is ad-hoc signed and not notarized by Apple. Homebrew keeps the
+    macOS quarantine check in place, so macOS may block the first launch.
+    If you trust this build, you can remove the quarantine flag yourself:
+      xattr -dr com.apple.quarantine #{appdir}/ParcelZip.app
   EOS
 end
