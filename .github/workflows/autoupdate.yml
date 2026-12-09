@@ -1,0 +1,54 @@
+name: Update ParcelZip cask
+
+# Checks the latest ParcelZip release every hour and bumps Casks/parcelzip.rb when a new version is out.
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: autoupdate
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Bump cask to the latest release
+        id: bump
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, re, urllib.request
+          req = urllib.request.Request(
+              "https://api.github.com/repos/ArtoriaShu/ParcelZip/releases/latest",
+              headers={"Accept": "application/vnd.github+json", "Authorization": f"Bearer {os.environ['GH_TOKEN']}"})
+          rel = json.load(urllib.request.urlopen(req, timeout=30))
+          version = rel["tag_name"].removeprefix("v")
+          name = f"ParcelZip-{version}-arm64.dmg"
+          asset = next(a for a in rel["assets"] if a["name"] == name)
+          sha = asset["digest"].removeprefix("sha256:")
+          assert re.fullmatch(r"[0-9a-f]{64}", sha), sha
+          path = "Casks/parcelzip.rb"
+          src = open(path).read()
+          new = re.sub(r'version "[^"]+"', f'version "{version}"', src, count=1)
+          new = re.sub(r'sha256 "[0-9a-f]{64}"', f'sha256 "{sha}"', new, count=1)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"version={version}\nchanged={'true' if new != src else 'false'}\n")
+          open(path, "w").write(new)
+          EOF
+
+      - name: Commit
+        if: steps.bump.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "parcelzip ${{ steps.bump.outputs.version }}"
+          git push
