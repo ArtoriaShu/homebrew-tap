@@ -1,6 +1,6 @@
 cask "parcelzip" do
-  version "1.5.3"
-  sha256 "5364e631e14cbf1a78c88197e9f87c0ef686c5cb4708c6be3dcdc13191d56651"
+  version "1.5.4"
+  sha256 "47f924392e33c786343bbd3c39ec66786736f10fb79df0326e4216836936dc6b"
 
   url "https://github.com/ArtoriaShu/ParcelZip/releases/download/v#{version}/ParcelZip-#{version}-arm64.dmg"
   name "ParcelZip"
